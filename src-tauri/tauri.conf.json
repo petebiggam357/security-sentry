@@ -36,7 +36,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "category": "Security",
+    "category": "Utility",
     "shortDescription": "Lightweight cross-platform AI attack, intrusion, and malware monitor",
     "longDescription": "Security Sentry continuously monitors your computer for rogue AI agents, exposed local LLM/MCP endpoints, prompt injections, network intrusions, persistence tampering, ransomware canary modifications, and malware heuristics — with safe one-click mitigation.",
     "linux": {

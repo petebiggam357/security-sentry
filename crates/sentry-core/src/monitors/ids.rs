@@ -4,6 +4,7 @@ use crate::models::{
 use crate::monitors::ai_guard::ai_service_hint;
 use chrono::Utc;
 use std::fs;
+#[cfg(target_os = "linux")]
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::PathBuf;
 use uuid::Uuid;
