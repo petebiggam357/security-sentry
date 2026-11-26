@@ -1,0 +1,21 @@
+[package]
+name = "security-sentry"
+version = "0.0.1-alpha"
+description = "Cross-platform desktop security monitor against AI attacks, intrusions, malware, and credential theft"
+authors = ["Security Sentry Contributors"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "security_sentry_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+sentry-core = { path = "../crates/sentry-core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"

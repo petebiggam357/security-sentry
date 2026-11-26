@@ -1,0 +1,16 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+target/
+crates/sentry-core/target/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets & local state
+.env
+.env.*

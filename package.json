@@ -1,0 +1,23 @@
+{
+  "name": "security-sentry",
+  "version": "0.0.1-alpha",
+  "private": true,
+  "description": "Lightweight cross-platform desktop monitor against AI attacks, intrusions, malware, and credential theft",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}
