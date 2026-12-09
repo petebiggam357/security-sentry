@@ -7,6 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Build jobs only read the repo. Creating the GitHub Release is a separate
+# job that runs only for v* tags and is the only place with contents: write.
+permissions:
+  contents: read
+
 jobs:
   test-core:
     name: Test sentry-core Engine
@@ -52,22 +57,68 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
+      - name: Stamp version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: node .github/scripts/stamp-version.mjs
+
       - name: Install frontend dependencies
         run: npm install
 
       - name: Build Tauri bundle (${{ matrix.platform }})
         uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          # tagName is intentionally unset. Setting it makes each matrix leg
+          # create or upload the GitHub Release. publish-release does that once.
           args: ${{ matrix.args }}
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: security-sentry-${{ matrix.platform }}
+          if-no-files-found: error
           path: |
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/dmg/*.dmg
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-desktop
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: security-sentry-*
+          path: artifacts
+
+      - name: Collect bundles and checksums
+        id: collect
+        shell: bash
+        run: bash .github/scripts/collect-release-assets.sh artifacts release release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Security Sentry ${{ github.ref_name }}
+          draft: false
+          prerelease: ${{ steps.collect.outputs.prerelease }}
+          make_latest: ${{ steps.collect.outputs.make_latest }}
+          body_path: release-notes.md
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            release/*.AppImage
+            release/*.deb
+            release/*.exe
+            release/*.dmg
+            release/SHA256SUMS.txt

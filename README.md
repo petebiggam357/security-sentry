@@ -85,7 +85,26 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-Pushing to GitHub with `.github/workflows/build-release.yml` automatically builds and uploads all three native artifacts (`.AppImage`, `.exe`, `.dmg`).
+### 4. Cut a GitHub Release
+
+Pushes to `main` and pull requests run the unit tests and build Linux, Windows, and macOS. Those runs keep temporary Actions artifacts only. They do not create a GitHub Release.
+
+A release is published when you push a `v*` tag. From an up-to-date `main`:
+
+```bash
+git tag v0.0.2-alpha
+git push origin v0.0.2-alpha
+```
+
+The workflow then builds:
+
+- Linux x86_64 `.AppImage` and `.deb` (`ubuntu-22.04`)
+- Windows x64 NSIS `.exe` (`windows-latest`)
+- macOS `.dmg` for the `macos-latest` runner. That runner is Apple Silicon, and the workflow does not pass `--target universal-apple-darwin`, so the dmg is `aarch64` rather than a universal binary. Intel Macs are not included. The arch is in the filename.
+
+Only the publish job has `contents: write`. It attaches the four bundles and `SHA256SUMS.txt` to a GitHub Release for that tag. Tags containing `-alpha`, `-beta`, or `-rc` are prereleases, not drafts. Builds stay unsigned (no Apple, Microsoft, or GPG signing secrets). After downloading the Linux build, run `chmod +x` on the `.AppImage` before launching it.
+
+You do not need to bump versions before tagging. On a tag build the workflow sets `src-tauri/tauri.conf.json`, `package.json`, `src-tauri/Cargo.toml`, and `crates/sentry-core/Cargo.toml` from the tag (the leading `v` is removed) so the installers and the in-app version match the tag. Local builds and `main` builds keep the versions committed in the repo.
 
 ---
 
