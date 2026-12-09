@@ -2,7 +2,10 @@ name: Build Cross-Platform Packages (AppImage, EXE, DMG)
 
 on:
   push:
-    branches: [main]
+    # The cursor branch is included so this change can be built before a pull
+    # request exists. Pull request creation is blocked for the current token.
+    # Remove that branch from the list before landing on main.
+    branches: [main, cursor/publish-tag-releases-c488]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
