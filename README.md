@@ -102,7 +102,7 @@ The workflow then builds:
 - Windows x64 NSIS `.exe` (`windows-latest`)
 - macOS `.dmg` for the `macos-latest` runner. That runner is Apple Silicon, and the workflow does not pass `--target universal-apple-darwin`, so the dmg is `aarch64` rather than a universal binary. Intel Macs are not included. The arch is in the filename.
 
-Only the publish job has `contents: write`. It attaches the four bundles and `SHA256SUMS.txt` to a GitHub Release for that tag. Tags containing `-alpha`, `-beta`, or `-rc` are prereleases, not drafts. Builds stay unsigned (no Apple, Microsoft, or GPG signing secrets). After downloading the Linux build, run `chmod +x` on the `.AppImage` before launching it.
+Only the publish job has `contents: write`. It attaches the four bundles and `SHA256SUMS.txt` to a GitHub Release for that tag. Tags containing `-alpha`, `-beta`, or `-rc` are prereleases, not drafts. Builds stay unsigned (no Apple, Microsoft, or GPG signing secrets). GitHub does not keep spaces in asset names, so a file that Tauri calls `Security Sentry_…` is published as `Security.Sentry_…`, which is the name in `SHA256SUMS.txt`. After downloading the Linux build, run `chmod +x` on the `.AppImage` before launching it.
 
 You do not need to bump versions before tagging. On a tag build the workflow sets `src-tauri/tauri.conf.json`, `package.json`, `src-tauri/Cargo.toml`, and `crates/sentry-core/Cargo.toml` from the tag (the leading `v` is removed) so the installers and the in-app version match the tag. Local builds and `main` builds keep the versions committed in the repo.
 

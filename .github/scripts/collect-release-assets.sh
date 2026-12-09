@@ -16,11 +16,14 @@ find "$release_dir" -mindepth 1 -maxdepth 1 -type f -delete
 copied=0
 while IFS= read -r -d '' file; do
   base="$(basename "$file")"
-  if [[ -e "$release_dir/$base" ]]; then
-    echo "Duplicate bundle name: $base" >&2
+  # Release asset names cannot keep spaces; GitHub stores them as dots.
+  # Checksums use that stored name so sha256sum -c matches the download.
+  safe="${base// /.}"
+  if [[ -e "$release_dir/$safe" ]]; then
+    echo "Duplicate bundle name: $safe" >&2
     exit 1
   fi
-  cp "$file" "$release_dir/$base"
+  cp "$file" "$release_dir/$safe"
   copied=$((copied + 1))
 done < <(find "$artifacts_dir" -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.exe' -o -name '*.dmg' \) -print0 | sort -z)
 
